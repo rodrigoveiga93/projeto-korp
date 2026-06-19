@@ -1,0 +1,49 @@
+{
+  "title": "Dashboard - Projeto Korp",
+  "tags": ["korp", "golang"],
+  "timezone": "browser",
+  "panels": [
+    {
+      "title": "Disponibilidade do Serviço",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "up{job='http-server-projeto-korp'}",
+          "legendFormat": "Status"
+        }
+      ],
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": { "text": "UP", "color": "green" },
+                "0": { "text": "DOWN", "color": "red" }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "title": "Volume Total de Requisições",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "http_requests_total",
+          "legendFormat": "Requisições"
+        }
+      ]
+    }
+  ]
+}

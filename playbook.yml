@@ -1,0 +1,60 @@
+---
+- name: Provisionamento do Ambiente Projeto Korp
+  hosts: localhost
+  connection: local
+  become: yes
+  tasks:
+    - name: Instalar dependencias do sistema (Debian/Ubuntu)
+      apt:
+        name:
+          - apt-transport-https
+          - ca-certificates
+          - curl
+          - software-properties-common
+        state: present
+        update_cache: yes
+      when: ansible_facts['os_family'] == "Debian"
+
+    - name: Instalar Docker e Docker Compose (Debian/Ubuntu)
+      apt:
+        name:
+          - docker.io
+          - docker-compose
+          - docker-buildx
+        state: present
+      when: ansible_facts['os_family'] == "Debian"
+
+    - name: Garantir que o servico Docker esta rodando
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Criar rede docker korp-network
+      docker_network:
+        name: korp-network
+        driver: bridge
+
+    - name: Fazer o build e iniciar os containers via Docker Compose
+      community.docker.docker_compose_v2:
+        project_src: "{{ playbook_dir }}"
+        state: present
+        build: always
+
+    - name: Aguardar 10 segundos para inicializacao completa do servico HTTP
+      pause:
+        seconds: 10
+
+    - name: Validar funcionamento da API via NGINX (Proxy Reverso)
+      uri:
+        url: http://localhost:80/projeto-korp
+        method: GET
+        return_content: yes
+      register: api_response
+      retries: 3
+      delay: 5
+      until: api_response.status == 200
+
+    - name: Exibir a resposta JSON no console
+      debug:
+        msg: "Resposta do Servico Korp: {{ api_response.content }}"
